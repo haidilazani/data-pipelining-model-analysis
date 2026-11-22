@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PipeFlow — Data Pipelining Model Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">⛁</span>
+      <span class="brand-name">PipeFlow</span>
+      <span class="brand-sub">Data Pipelining Model Analysis</span>
+    </div>
+    <nav class="topnav">
+      <a href="#models">Models</a>
+      <a href="#data">Data</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#analysis">Analysis</a>
+    </nav>
+  </header>
+
+  <main class="page">
+
+    <!-- ============ Hero / KPI row ============ -->
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>How does your data<br>reach the hub?</h1>
+        <p>Pick a pipeline model, feed it raw data, and watch how it carries records from source sites to the main server — then compare which model is the most efficient.</p>
+        <div class="hero-active">Active model · <span id="kpiModelName">—</span></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><label>Records in Dataset</label><span id="kpiRecords">—</span><small>current dataset</small></div>
+        <div class="kpi"><label>Effective Throughput</label><span id="kpiTput">—</span><small>active model</small></div>
+        <div class="kpi"><label>End-to-End Latency</label><span id="kpiLatency">—</span><small>data freshness</small></div>
+        <div class="kpi"><label>Efficiency Score</label><span id="kpiScore">—</span><small>this data × model</small></div>
+      </div>
+    </section>
+
+    <!-- ============ Model selection ============ -->
+    <section id="models" class="panel">
+      <div class="panel-head">
+        <h2>1 · Choose a Pipeline Model</h2>
+        <p>Click a card to visualize it · tick <em>Compare</em> to include it in the analysis</p>
+      </div>
+      <div class="model-grid" id="modelCards"></div>
+
+      <div class="hybrid-bar">
+        <span class="hybrid-label">⚡ Integrate two models</span>
+        <select id="hybridA"></select>
+        <span class="hybrid-plus">+</span>
+        <select id="hybridB"></select>
+        <button id="btnIntegrate" class="btn btn-primary">Integrate</button>
+        <button id="btnClearHybrid" class="btn btn-ghost">Clear</button>
+        <span id="hybridMsg" class="hybrid-msg"></span>
+      </div>
+    </section>
+
+    <!-- ============ Data input ============ -->
+    <section id="data" class="panel">
+      <div class="panel-head">
+        <h2>2 · Feed It Raw Data</h2>
+        <p>Use a bundled open dataset or upload your own file (CSV · JSON · TXT · LOG · XML)</p>
+      </div>
+      <div class="data-layout">
+        <div class="data-left">
+          <div class="tabs">
+            <button id="tabSamples" class="tab active">Open Datasets</button>
+            <button id="tabUpload" class="tab">Upload File</button>
+          </div>
+          <div id="datasetCards" class="ds-list"></div>
+          <div id="uploadPane" class="upload-pane" style="display:none">
+            <div id="dropzone" class="dropzone">
+              <span class="drop-icon">📤</span>
+              <strong>Drop a file here or click to browse</strong>
+              <small>CSV, JSON, TXT, LOG, XML — profiled entirely in your browser (max 50 MB)</small>
+            </div>
+            <input type="file" id="fileInput" accept=".csv,.tsv,.json,.txt,.log,.xml" hidden>
+          </div>
+          <div class="velocity-row">
+            <label>Ingestion velocity</label>
+            <input type="range" id="velocitySlider" min="50" max="5000" step="50" value="1000">
+            <span id="velocityValue">1,000 rec/s</span>
+          </div>
+        </div>
+        <div class="data-right" id="datasetInfo"></div>
+      </div>
+    </section>
+
+    <!-- ============ Pipeline visualization ============ -->
+    <section id="pipeline" class="panel">
+      <div class="panel-head">
+        <h2>3 · Watch the Data Travel</h2>
+        <p>Live animation of the active model — sites on the left emit data, the hub on the right receives it</p>
+        <div class="viz-controls">
+          <button id="btnPlay" class="btn btn-ghost">⏸ Pause</button>
+          <label>Speed</label>
+          <input type="range" id="speedSlider" min="0.3" max="3" step="0.1" value="1">
+          <span id="speedValue">1.0×</span>
+        </div>
+      </div>
+      <div class="viz-wrap">
+        <canvas id="pipelineCanvas"></canvas>
+      </div>
+      <div class="viz-lower">
+        <div id="stageLegend" class="stage-legend"></div>
+        <div id="modelDetail" class="model-detail"></div>
+      </div>
+    </section>
+
+    <!-- ============ Analysis ============ -->
+    <section id="analysis" class="panel">
+      <div class="panel-head">
+        <h2>4 · Efficiency Analysis</h2>
+        <p>Simulated performance of every compared model against the current dataset</p>
+      </div>
+
+      <div id="recommendation" class="recommendation"></div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Architecture Profile</h3>
+          <div class="chart-box"><canvas id="radarChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Efficiency vs Throughput</h3>
+          <div class="chart-box"><canvas id="barChart"></canvas></div>
+        </div>
+        <div class="chart-card wide">
+          <h3>Data Delivery Over Time <small>— why "fresh" and "stale" matter</small></h3>
+          <div class="chart-box"><canvas id="timelineChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <h3>Comparison Table</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th><th>Processing Time</th><th>Latency</th><th>Throughput</th>
+                <th>Cost (units)</th><th>Data Affinity</th><th>Efficiency</th><th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      PipeFlow · Educational simulator — numbers modeled from published architecture characteristics, not live benchmarks. See <code>README.md</code> for methodology.
+    </footer>
+  </main>
+
+  <script src="js/models.js"></script>
+  <script src="js/datasets.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
