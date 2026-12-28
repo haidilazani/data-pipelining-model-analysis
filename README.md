@@ -1,63 +1,92 @@
-# Data Pipelining Model Analysis
+<div align="center">
 
-A modern, dark-themed interactive dashboard that visualizes **how raw data travels from source sites to a central hub/server** through different data pipeline architectures, and lets users **compare the efficiency of each model** against different types of raw data.
+# PipeFlow
 
----
+**See how data travels from source to hub, and compare five pipeline models side by side.**
 
-## 1. Project Overview
+<p>
+  <img alt="HTML" src="https://img.shields.io/badge/HTML-E34F26?style=flat-square&logo=html5&logoColor=white">
+  <img alt="CSS" src="https://img.shields.io/badge/CSS-663399?style=flat-square&logo=css&logoColor=white">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-B59B00?style=flat-square&logo=javascript&logoColor=white">
+  <img alt="Chart.js" src="https://img.shields.io/badge/Chart.js-D6336C?style=flat-square&logo=chartdotjs&logoColor=white">
+</p>
 
-Every organization moves data from where it is *produced* (websites, IoT sensors, branch offices, applications) to where it is *used* (a central data hub, warehouse, or server). The *pipeline model* chosen for this journey dramatically affects **latency, throughput, cost, and reliability**.
+<img src="docs/screenshots/overview.jpg" alt="PipeFlow dashboard with headline numbers and five pipeline models to choose from" width="900">
 
-This project simulates and animates that journey so users can:
+</div>
 
-1. **See** how data physically flows through each pipeline model (animated packet flow from source sites → pipeline stages → central hub).
-2. **Choose** between 5 industry-standard pipeline models.
-3. **Integrate (hybridize)** two models together and measure the combined behavior.
-4. **Feed** the pipelines with either **uploaded raw data** (CSV / JSON / TXT / XML / logs) or **built-in open datasets**.
-5. **Analyze** side-by-side comparison graphs (radar, bar, timeline, table) to determine which model is most efficient for a given kind of raw data.
+Data pipeline designs are hard to compare on paper. PipeFlow animates each one, feeds it a dataset and scores how well they fit together.
 
----
+> This is an educational simulator. The numbers are modelled from published characteristics of each architecture, not live benchmarks.
 
-## 2. The 5 Pipeline Models (Research Summary)
+## What you can do
 
-### 2.1 Batch Processing (Traditional ETL)
+- **Watch** packets move through each model's real stages on an animated canvas
+- **Compare** models with radar, bar and timeline charts and a table of exact numbers
+- **Combine** any two models into a hybrid and see what the integration costs
+- **Load** one of 5 built-in datasets, or your own CSV, TSV, JSON, TXT, LOG or XML file, which is read in the browser
+- **Get a recommendation** for the dataset you loaded, with the reasoning
+
+| The pipeline | The analysis |
+|---|---|
+| ![Animated pipeline from three sites to the main hub](docs/screenshots/pipeline.jpg) | ![Recommendation, radar chart, bar chart and delivery timeline](docs/screenshots/analysis.jpg) |
+
+## The five models
+
+| Model | How it works | Best for |
+|---|---|---|
+| **Batch (ETL)** | Collects data, then processes it in one scheduled job | Large structured data, reports, history |
+| **Stream** | Processes every record as it arrives | Sensors, fraud detection, live monitoring |
+| **Micro-batch** | Processes small batches every few seconds | Dashboards and moderate-speed feeds |
+| **Lambda** | Runs a batch layer and a speed layer in parallel, then merges them | Instant estimates plus accurate totals |
+| **Kappa** | Treats everything as a stream and replays the log to recompute | Event-sourced systems |
+
+## Run it
+
+Open `index.html` in a modern browser. There is no build step. Chart.js loads from a CDN, so you need to be online.
+
+<details>
+<summary><b>More about each model</b></summary>
+
+### 1 Batch Processing (Traditional ETL)
 - **How it works:** Data is collected at the sources and accumulated over a period (hourly / nightly). At a scheduled trigger, the whole batch is Extracted, Transformed, and Loaded into the hub in one large job.
 - **Real-world tech:** Apache Hadoop MapReduce, AWS Glue, Informatica, SQL Server SSIS, Airflow-scheduled jobs.
 - **Strengths:** Highest raw throughput per compute dollar; simple to build and debug; ideal for large historical/structured data.
 - **Weaknesses:** Very high latency (minutes to hours) — data is stale until the next batch run.
 - **Best for:** Large structured datasets, financial reports, data warehousing, historical analytics.
 
-### 2.2 Stream Processing (Real-Time)
+### 2 Stream Processing (Real-Time)
 - **How it works:** Every record is processed *the moment it is produced*. Events flow continuously through a message broker into a stream processor and arrive at the hub in milliseconds.
 - **Real-world tech:** Apache Kafka + Apache Flink, Amazon Kinesis, Google Cloud Dataflow, Apache Storm.
 - **Strengths:** Millisecond latency; data is always fresh; natural fit for event/sensor data.
 - **Weaknesses:** Higher operational cost and complexity; less efficient for huge historical reprocessing.
 - **Best for:** IoT sensor feeds, fraud detection, live monitoring, clickstreams.
 
-### 2.3 Micro-Batch Processing
+### 3 Micro-Batch Processing
 - **How it works:** A compromise between batch and stream — incoming data is buffered into very small batches (seconds) and processed at short fixed intervals.
 - **Real-world tech:** Apache Spark Structured Streaming, Databricks Auto Loader.
 - **Strengths:** Near-real-time latency with batch-level efficiency and simpler fault tolerance (each micro-batch is retryable).
 - **Weaknesses:** Latency floor of a few seconds; scheduling overhead per tiny batch.
 - **Best for:** Dashboards refreshed every few seconds, ELT into lakehouses, moderate-velocity feeds.
 
-### 2.4 Lambda Architecture (Hybrid Batch + Speed Layer)
+### 4 Lambda Architecture (Hybrid Batch + Speed Layer)
 - **How it works:** Incoming data is **duplicated into two parallel layers**: a *batch layer* (complete, accurate, slow) and a *speed layer* (approximate, instant). A *serving layer* merges both views at the hub.
 - **Real-world tech:** Kafka + Spark (batch) + Storm/Flink (speed) + Cassandra/Druid (serving).
 - **Strengths:** Both real-time freshness *and* batch accuracy/completeness; very fault tolerant.
 - **Weaknesses:** Highest complexity — two codebases processing the same data must stay in sync.
 - **Best for:** Mixed workloads that need instant estimates plus accurate end-of-day truth (ad analytics, telemetry platforms).
 
-### 2.5 Kappa Architecture (Stream-Only, Replayable Log)
+### 5 Kappa Architecture (Stream-Only, Replayable Log)
 - **How it works:** Simplifies Lambda by removing the batch layer entirely. **Everything is a stream.** All raw data lands in an immutable, replayable log (e.g., Kafka); historical recomputation is done by *replaying the log* through the same stream processor.
 - **Real-world tech:** Apache Kafka (long retention) + Flink/ksqlDB; pioneered at LinkedIn.
 - **Strengths:** One codebase, one processing path; real-time by default; reprocessing = replay.
 - **Weaknesses:** Replaying very large histories is slower than a purpose-built batch engine; log storage cost.
 - **Best for:** Event-sourced systems, continuously-generated data where stream logic covers all needs.
 
----
+</details>
 
-## 3. Model Integration (Hybrid Mode)
+<details>
+<summary><b>How hybrids are calculated</b></summary>
 
 Users can pick **any two models and integrate them** into a custom hybrid. The simulator derives the hybrid's characteristics from its parents:
 
@@ -71,50 +100,11 @@ Users can pick **any two models and integrate them** into a custom hybrid. The s
 
 This demonstrates the classic engineering trade-off: hybrids widen the sweet spot but always pay an integration tax — exactly why Lambda (a "built-in hybrid") is powerful yet notoriously complex.
 
----
+</details>
 
-## 4. Data Input
+<details>
+<summary><b>How the scores are calculated</b></summary>
 
-### 4.1 Upload raw data
-Supported formats: **CSV, JSON, TXT, LOG, XML**. The app parses the file client-side and profiles it:
-- Size (MB), record count, column/field count
-- Detected category: *structured* (CSV), *semi-structured* (JSON/XML), *unstructured* (TXT/LOG)
-- An adjustable **ingestion velocity** slider (records/second arriving from the sites)
-
-### 4.2 Built-in open datasets (bundled samples)
-| Dataset | Category | Models it favors |
-|---|---|---|
-| IoT Temperature Sensors | Time-series / streaming | Stream, Kappa |
-| Retail Sales Transactions | Structured tabular | Batch, Micro-Batch |
-| Web Server Access Logs | Semi-structured events | Kappa, Lambda |
-| Social Media Posts | Unstructured text | Lambda, Stream |
-| Weather Station Records | Structured time-series | Micro-Batch, Batch |
-
----
-
-## 5. The Visualization
-
-An animated **canvas pipeline map** shows the active model's real topology:
-- **Source sites** on the left (Site A / Site B / Site C) emit data packets.
-- Packets travel through the model's actual stages (e.g., Batch: *Staging → Transform → Load*; Lambda: parallel *Speed Layer* and *Batch Layer* merging at a *Serving Layer*).
-- Packet behavior mirrors the model: Batch emits big infrequent bursts, Stream emits a continuous trickle, Micro-Batch emits small regular clumps, Lambda splits every emission down two paths.
-- The **central hub** on the right pulses as data arrives.
-- A stage legend below the canvas explains each node's role for the selected model.
-
----
-
-## 6. The Analysis Dashboard
-
-| Component | What it shows |
-|---|---|
-| **KPI cards** | Records processed, effective throughput, end-to-end latency, efficiency score for the active model & current dataset |
-| **Radar chart** | 6-dimension profile per model: Throughput, Low Latency, Cost Efficiency, Simplicity, Fault Tolerance, Scalability |
-| **Bar chart** | Head-to-head throughput (MB/s) and latency for the selected comparison set |
-| **Timeline chart** | % of the dataset delivered to the hub over time — visually explains *why* batch is "stale" and stream is "fresh" |
-| **Comparison table** | Exact simulated numbers: processing time, latency, cost units, efficiency score, verdict |
-| **Recommendation banner** | The most efficient model for the currently loaded dataset, with reasoning |
-
-### Efficiency simulation methodology
 For each model × dataset the simulator computes:
 
 ```
@@ -128,36 +118,42 @@ efficiency score  = weighted blend (throughput 30%, latency 25%, cost 25%, affin
 
 A small deterministic noise term keeps runs realistic without making results irreproducible.
 
-> **Note:** This is an *educational simulator*. Numbers are modeled from published characteristics of each architecture, not live benchmarks.
+</details>
 
----
+<details>
+<summary><b>Built-in datasets</b></summary>
 
-## 7. Tech Stack & Structure
+| Dataset | Category | Models it favors |
+|---|---|---|
+| IoT Temperature Sensors | Time-series / streaming | Stream, Kappa |
+| Retail Sales Transactions | Structured tabular | Batch, Micro-Batch |
+| Web Server Access Logs | Semi-structured events | Kappa, Lambda |
+| Social Media Posts | Unstructured text | Lambda, Stream |
+| Weather Station Records | Structured time-series | Micro-Batch, Batch |
 
-- **Pure HTML / CSS / JavaScript** — no build step, runs by opening `index.html` (Chart.js loaded from CDN).
-- Canvas 2D API for the pipeline animation, Chart.js for analysis graphs.
+</details>
 
-```
-Data Pipelining Model Analysis/
-├── README.md            ← this document
-├── index.html           ← single-page dashboard
-├── css/
-│   └── style.css        ← dark minimalist theme
-└── js/
-    ├── models.js        ← the 5 model definitions + simulation engine + hybrid builder
-    ├── datasets.js      ← built-in open datasets + uploaded-file profiler
-    ├── visualizer.js    ← animated canvas pipeline map
-    ├── charts.js        ← radar / bar / timeline charts + comparison table
-    └── app.js           ← UI state & wiring
-```
+## Code map
 
-## 8. How to Run
+| File | What it does |
+|---|---|
+| `js/models.js` | The five models, the simulation and the hybrid builder |
+| `js/datasets.js` | Built-in datasets and the uploaded-file profiler |
+| `js/visualizer.js` | The animated pipeline map |
+| `js/charts.js` | Charts and the comparison table |
+| `js/app.js` | Page state and controls |
 
-Open `index.html` in any modern browser. (For file upload of very large files, serving via `python -m http.server` is recommended but not required.)
-
-## 9. Possible Future Enhancements
+## Ideas for later
 
 - Live benchmark mode using Web Workers to actually process the uploaded file per model strategy
 - Export analysis report as PDF
 - More models: Change-Data-Capture (CDC), ELT/Zero-ETL, Data Mesh
 - Cost calculator with real cloud pricing (AWS Kinesis vs Glue vs EMR)
+
+---
+
+<div align="center">
+
+Built by **Aidil Azani** in Kuala Lumpur · [Portfolio](https://aidilazani.netlify.app) · [LinkedIn](https://linkedin.com/in/azuhaidilazani) · [More projects](https://github.com/haidilazani)
+
+</div>
